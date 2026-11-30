@@ -112,6 +112,8 @@ assets_small/fonts/<condition>/<style>.ttf
 
 The shrunk files were made from the 1024x600 originals: resized to 512x300 (Lanczos), every second frame kept, frame time doubled from 80 to 160 ms.
 
+The prompt used to generate them is in [docs/prompt.md](docs/prompt.md); swap in your own city and character.
+
 ## Status and roadmap
 
 This is a working personal project, not a finished product. It has run on the Pi as a systemd service since November 2026.
