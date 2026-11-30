@@ -1,0 +1,27 @@
+# Private notes: they contain hostnames and network details. Never publish.
+NOTES.md
+CLAUDE.md
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# macOS / Samba share leftovers
+.DS_Store
+._*
+
+# Original generated art (about 600 MB, far too big for GitHub)
+assets/
+
+# Only a small sample of assets_small/ is published. (clear/day backgrounds and clear fonts). The program falls back to these. See README.md
+
+assets_small/backgrounds/*
+!assets_small/backgrounds/clear/
+assets_small/backgrounds/clear/*
+!assets_small/backgrounds/clear/day/
+
+assets_small/fonts/*
+!assets_small/fonts/clear/
+

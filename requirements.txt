@@ -1,0 +1,12 @@
+# Station: runtime dependencies.
+# Versions are the ones the project was developed and tested with (Python 3.12).
+#
+# On the Raspberry Pi display (Python 3.13) the project runs with regular
+# `pygame` (2.6.1) instead of `pygame-ce`. They are drop-in replacements for
+# each other and must not be installed together. On the Pi, replace the
+# pygame-ce line with: pygame==2.6.1
+
+pygame-ce==2.5.8
+pillow==13.0.0
+astral==3.2
+python-weather==2.2.7
