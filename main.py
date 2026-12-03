@@ -11,6 +11,8 @@ from weatherCard import Weather, makeCard
 
 LIGHT, DARK = (200, 200, 200), (0, 0, 0)
 CHECK_EVERY = 60
+FETCH_EVERY = 3600
+RETRY_EVERY = 300
 
 def getScreen():
 
@@ -160,9 +162,20 @@ def main():
     bgLoader, text, clock_color, card, font, fonts = buildUI(bg, weather, screen)
     last_scene = currentScene(bg, weather)
     last_check = time.time()
-
+    
+    next_fetch = time.time() + FETCH_EVERY
     try:
         while running:
+            if time.time() >= next_fetch:
+                ok = asyncio.run(weather.refresh())
+
+                if ok:
+                    card = makeCard(weather,fonts)
+                    next_fetch = time.time() + FETCH_EVERY
+                    last_check = 0 
+                else: 
+                    next_fetch = time.time() + RETRY_EVERY
+
             running = getEvents()
 
             if time.time() - last_check > CHECK_EVERY:

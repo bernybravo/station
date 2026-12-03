@@ -1,6 +1,7 @@
 import python_weather 
 import pygame
-
+import asyncio
+import aiohttp
 
 class Weather:
 
@@ -28,6 +29,18 @@ class Weather:
             self.hourly_forecast = hourly_forecast
             self.kind = weather.kind
 
+
+    async def refresh(self, timeout=10):
+        try:
+            await asyncio.wait_for(self.getData(), timeout)
+            return True
+
+        except (TimeoutError, aiohttp.ClientError, python_weather.errors.Error, ValueError, KeyError) as e:
+            print(f"Weather fetch failed: {e!r}")
+            return False 
+       
+
+    
 def makeCard(weather, fonts, width=400) :
     PAD = 16
     rows = weather.hourly_forecast[3:8]

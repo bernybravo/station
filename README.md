@@ -14,6 +14,7 @@ A small always-on display for a Raspberry Pi Zero 2 W: a clock, the current weat
 - **Readable text on any background**: the greeting and clock switch between light and dark text depending on how bright the background is behind them (averaged over several animation frames).
 - **Scene changes on its own**: every minute it checks whether the weather condition or the time of day changed, and rebuilds the background, fonts and card if so.
 - **Runs headless on the Pi**: no desktop and no X server. It renders with pygame into an off-screen surface and writes the raw pixels to `/dev/fb0`. On a PC the same code opens a normal window for development.
+- **Fresh weather**: refetched every hour; if a fetch fails, the last data stays on screen and it retries after 5 minutes.
 
 ## Hardware
 
@@ -119,13 +120,12 @@ The prompt used to generate them is in [docs/prompt.md](docs/prompt.md); swap in
 This is a working personal project, not a finished product. It has run on the Pi as a systemd service since November 2026.
 
 Known issues:
-- The weather is fetched once at startup and not refreshed.
 - The forecast rows are picked by position in the list, so they can show hours that have already passed (visible in the screenshot).
 - Startup fails without a network connection.
 
 Planned:
 - Hourly weather refresh that survives network errors, and an offline card
-- Forecast rows chosen by time, with today's high and low
+- An offline card for when there is no network
 - Sleep mode with tap-to-wake (touch input through `evdev`)
 - A script under `tools/` that rebuilds `assets_small/` from the originals
 - A phrase of the day instead of the fixed greeting
