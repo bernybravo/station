@@ -1,6 +1,7 @@
 import python_weather 
 import pygame
 import asyncio
+import datetime
 import aiohttp
 
 class Weather:
@@ -25,7 +26,8 @@ class Weather:
 
             for daily in weather:
                 for hourly in daily:
-                    hourly_forecast.append((hourly.time, hourly.temperature))
+                    when = datetime.datetime.combine(daily.date, hourly.time)
+                    hourly_forecast.append((when, hourly.temperature))
             self.hourly_forecast = hourly_forecast
             self.kind = weather.kind
 
@@ -38,12 +40,12 @@ class Weather:
         except (TimeoutError, aiohttp.ClientError, python_weather.errors.Error, ValueError, KeyError) as e:
             print(f"Weather fetch failed: {e!r}")
             return False 
-       
-
-    
+     
 def makeCard(weather, fonts, width=400) :
     PAD = 16
-    rows = weather.hourly_forecast[3:8]
+    now = datetime.datetime.now()
+    rows = [(when, time) for when, time in weather.hourly_forecast if when > now]
+    rows = rows[:5]
     unit = "°F" if weather.use_fahrenheit else "°C"
     title = fonts["title"].render(f"{weather.city} {weather.current_temp}{unit}", True, (20,20,20))
     subtitle = fonts["subtitle"].render(f"{weather.kind}", True, (20,20,20))
@@ -64,8 +66,9 @@ def makeCard(weather, fonts, width=400) :
     y = PAD 
     y = y + title.get_height() + 5
     y = y + subtitle.get_height() + 10
-    for t, temp in rows:
-        line = fonts["row"].render(f"{t.strftime('%I:%M %p')} {temp}{unit}", True, (60,60,60))
+    for when, temp in rows:
+        line = fonts["row"].render(f"{when.strftime('%I:%M %p')} {temp}{unit}", True, (60,60,60))
         surf.blit(line, (PAD, y ))
         y += line_h
+
     return surf
