@@ -66,8 +66,14 @@ def makeCard(weather, fonts, width=400) :
     y = PAD 
     y = y + title.get_height() + 5
     y = y + subtitle.get_height() + 10
+
     for when, temp in rows:
-        line = fonts["row"].render(f"{when.strftime('%I:%M %p')} {temp}{unit}", True, (60,60,60))
+        if when.date() != now.date():    
+            fmt = '%a %I:%M %p'  
+        else:
+            fmt = '%I:%M %p'
+
+        line = fonts["row"].render(f"{when.strftime(fmt)} {temp}{unit}", True, (60,60,60))           
         surf.blit(line, (PAD, y ))
         y += line_h
 
