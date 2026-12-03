@@ -1,13 +1,13 @@
 import pygame 
 import os
 import signal
-from weatherCard import WeatherCard
 import asyncio
 import datetime 
 from backgroundLoader import BackgroundLoader
 from backgroundSelector import BackgroundSelector
 import time 
 import sys
+from weatherCard import Weather, makeCard
 
 LIGHT, DARK = (200, 200, 200), (0, 0, 0)
 CHECK_EVERY = 60
@@ -112,7 +112,8 @@ def buildUI(bg, weather, screen):
     font_subtitle = pygame.font.Font(font_path, 34)
     font_card = pygame.font.Font(font_path, 40)
     font_small = pygame.font.Font(font_path, 30)
-    card = weather.card(font_card, font_small, font_subtitle)
+    fonts = {"title": font_card, "subtitle": font_subtitle, "row":font_small}
+    card = makeCard(weather, fonts)
 
     clock_box = pygame.Rect((0,0), font.size("00:00:00 AM"))
     clock_box.midbottom = (screen.get_rect().centerx, screen.get_rect().bottom - 30)
@@ -125,7 +126,7 @@ def buildUI(bg, weather, screen):
     
     text = font.render(greeting, True, greeting_color)
     
-    return bgLoader, text, clock_color, card, font
+    return bgLoader, text, clock_color, card, font, fonts
 
 def currentScene(bg, weather):
     return bg.getWeather(weather.kind.value), bg.getPhase()
@@ -135,7 +136,7 @@ def main():
     W,H,BPP,on_pi = getScreen()
     pygame.init()
     
-    weather = WeatherCard("Detroit")
+    weather = Weather("Detroit")
     asyncio.run(weather.getData())
 
     last_time_str = ""
@@ -156,7 +157,7 @@ def main():
         screen = pygame.Surface ((W,H),depth=BPP)
 
     bg = BackgroundSelector("Detroit", "USA", "America/Detroit", 42.3314, -83.0458)
-    bgLoader, text, clock_color, card, font = buildUI(bg, weather, screen)
+    bgLoader, text, clock_color, card, font, fonts = buildUI(bg, weather, screen)
     last_scene = currentScene(bg, weather)
     last_check = time.time()
 
@@ -171,7 +172,7 @@ def main():
                 if scene != last_scene:
                     last_scene = scene
                     bgLoader = None
-                    bgLoader, text, clock_color, card, font = buildUI(bg, weather, screen)
+                    bgLoader, text, clock_color, card, font, fonts = buildUI(bg, weather, screen)
                     last_time_str = ""
 
             time_surf, last_time_str = makeTimeSurface(font, time_surf=time_surf, last_time_str=last_time_str, color=clock_color)
