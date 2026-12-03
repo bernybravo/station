@@ -7,6 +7,7 @@ import datetime
 from backgroundLoader import BackgroundLoader
 from backgroundSelector import BackgroundSelector
 import time 
+import sys
 
 LIGHT, DARK = (200, 200, 200), (0, 0, 0)
 CHECK_EVERY = 60
@@ -26,7 +27,9 @@ def getScreen():
 
     else: 
         os.environ['SDL_RENDER_DRIVER'] = "software"
-        os.environ['SDL_FRAMEBUFFER_ACCELERATION'] = "0"
+        if sys.platform.startswith("linux"):
+            os.environ['SDL_FRAMEBUFFER_ACCELERATION'] = "0"
+            
         W,H = 1024, 600
         BPP = 16
         on_pi = False
@@ -139,10 +142,14 @@ def main():
     time_surf = None 
     clock = pygame.time.Clock()
     running = True 
-    
+    fb = None
+    window = None
     if on_pi:
+        signal.signal(signal.SIGTERM, handleStop)
+        signal.signal(signal.SIGHUP, handleStop)
         pygame.display.set_mode((1,1))
         screen = pygame.Surface((W,H),depth=BPP)
+        fb = open("/dev/fb0", "wb")
 
     else: 
         window = pygame.display.set_mode((W,H))
@@ -153,40 +160,11 @@ def main():
     last_scene = currentScene(bg, weather)
     last_check = time.time()
 
-    if on_pi:
-        signal.signal(signal.SIGTERM, handleStop)
-        signal.signal(signal.SIGHUP, handleStop)
-
-        try:
-            with open("/dev/fb0", "wb") as fb:
-                try:
-                    while running:
-                        running = getEvents()
-
-                        if time.time() - last_check > CHECK_EVERY:
-                            last_check = time.time()
-                            scene = currentScene(bg, weather)
-
-                            if scene != last_scene:
-                                last_scene = scene
-                                bgLoader = None
-                                bgLoader, text, clock_color, card, font = buildUI(bg, weather, screen)
-                                last_time_str = ""
-
-                        time_surf, last_time_str = makeTimeSurface(font, time_surf=time_surf, last_time_str=last_time_str, color=clock_color)
-                        writeToScreen(text, screen, clock, time_surf=time_surf,bgLoader=bgLoader,fb=fb, card=card)
-
-                finally:
-                    clearScreen(screen, fb)
-
-        except KeyboardInterrupt as e:
-            print("Stopped")
-            
-    else:
+    try:
         while running:
             running = getEvents()
-            if time.time() - last_check > CHECK_EVERY:
 
+            if time.time() - last_check > CHECK_EVERY:
                 last_check = time.time()
                 scene = currentScene(bg, weather)
 
@@ -197,9 +175,17 @@ def main():
                     last_time_str = ""
 
             time_surf, last_time_str = makeTimeSurface(font, time_surf=time_surf, last_time_str=last_time_str, color=clock_color)
-            writeToScreen(text, screen, clock, time_surf=time_surf,bgLoader=bgLoader, window=window, card=card)
+            writeToScreen(text, screen, clock, time_surf=time_surf,window=window, bgLoader=bgLoader,fb=fb, card=card)
+    
+    except KeyboardInterrupt:
+        print("Stopped")
 
+    finally:
+        if fb is not None:
+            clearScreen(screen, fb)
+            fb.close()
 
+    
     pygame.quit()
 
 if __name__ == '__main__':

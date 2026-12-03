@@ -122,7 +122,6 @@ Known issues:
 - The weather is fetched once at startup and not refreshed.
 - The forecast rows are picked by position in the list, so they can show hours that have already passed (visible in the screenshot).
 - Startup fails without a network connection.
-- On macOS the window does not open yet (an SDL setting meant for Linux breaks it).
 
 Planned:
 - Hourly weather refresh that survives network errors, and an offline card
