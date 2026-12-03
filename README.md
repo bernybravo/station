@@ -120,7 +120,6 @@ The prompt used to generate them is in [docs/prompt.md](docs/prompt.md); swap in
 This is a working personal project, not a finished product. It has run on the Pi as a systemd service since November 2026.
 
 Known issues:
-- The forecast rows are picked by position in the list, so they can show hours that have already passed (visible in the screenshot).
 - Startup fails without a network connection.
 
 Planned:
