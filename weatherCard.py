@@ -58,7 +58,8 @@ def makeCard(weather, fonts, width=400) :
     # 1. Work out how tall the card must be 
     line_h = fonts["row"].get_height() + 6
     height = PAD + title.get_height()  + 10 + subtitle.get_height() + 5 + line_h * len(rows) + PAD
-
+    if today:
+        height += line_h
     # Make a blank, transparent surface and draw the background 
     surf = pygame.Surface((width, height), pygame.SRCALPHA)
     pygame.draw.rect(surf,(230,235,245, 180), surf.get_rect(), border_radius=16)
