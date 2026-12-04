@@ -123,7 +123,6 @@ Known issues:
 - Startup fails without a network connection.
 
 Planned:
-- Hourly weather refresh that survives network errors, and an offline card
 - An offline card for when there is no network
 - Sleep mode with tap-to-wake (touch input through `evdev`)
 - A script under `tools/` that rebuilds `assets_small/` from the originals
