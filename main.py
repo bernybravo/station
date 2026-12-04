@@ -168,9 +168,8 @@ def main():
         while running:
             if time.time() >= next_fetch:
                 ok = asyncio.run(weather.refresh())
-
+                card = makeCard(weather,fonts)
                 if ok:
-                    card = makeCard(weather,fonts)
                     next_fetch = time.time() + FETCH_EVERY
                     last_check = 0 
                 else: 
