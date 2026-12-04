@@ -74,12 +74,11 @@ def makeCard(weather, fonts, width=400) :
 
 
     if today:
-        height+= line_h
         high, low = today
         todays_temp= fonts["subtitle"].render(f"High {high}{unit}, Low {low}{unit}", True, (20,20,20))
         surf.blit(todays_temp, (PAD, y))
         y += line_h
-        
+
     for when, temp in rows:
         if when.date() != now.date():    
             fmt = '%a %I:%M %p'  
