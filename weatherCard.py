@@ -12,9 +12,12 @@ class Weather:
         self.current_temp = None
         self.hourly_forecast = []
         self.kind = None
+        self.daily = {}
 
     async def getData(self):
         hourly_forecast = []
+        days = {}
+
         if self.use_fahrenheit:
              unit = python_weather.IMPERIAL
         else:
@@ -25,12 +28,13 @@ class Weather:
             self.current_temp = weather.temperature
 
             for daily in weather:
+                days[daily.date] = (daily.highest_temperature, daily.lowest_temperature)
                 for hourly in daily:
                     when = datetime.datetime.combine(daily.date, hourly.time)
                     hourly_forecast.append((when, hourly.temperature))
             self.hourly_forecast = hourly_forecast
             self.kind = weather.kind
-
+            self.daily = days
 
     async def refresh(self, timeout=10):
         try:
@@ -49,6 +53,7 @@ def makeCard(weather, fonts, width=400) :
     unit = "°F" if weather.use_fahrenheit else "°C"
     title = fonts["title"].render(f"{weather.city} {weather.current_temp}{unit}", True, (20,20,20))
     subtitle = fonts["subtitle"].render(f"{weather.kind}", True, (20,20,20))
+    today = weather.daily.get(now.date())
 
     # 1. Work out how tall the card must be 
     line_h = fonts["row"].get_height() + 6
@@ -67,6 +72,14 @@ def makeCard(weather, fonts, width=400) :
     y = y + title.get_height() + 5
     y = y + subtitle.get_height() + 10
 
+
+    if today:
+        height+= line_h
+        high, low = today
+        todays_temp= fonts["subtitle"].render(f"High {high}{unit}, Low {low}{unit}", True, (20,20,20))
+        surf.blit(todays_temp, (PAD, y))
+        y += line_h
+        
     for when, temp in rows:
         if when.date() != now.date():    
             fmt = '%a %I:%M %p'  
