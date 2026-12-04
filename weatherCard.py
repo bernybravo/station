@@ -49,7 +49,7 @@ def makeCard(weather, fonts, width=400) :
     PAD = 16
     now = datetime.datetime.now()
     rows = [(when, time) for when, time in weather.hourly_forecast if when > now]
-    rows = rows[:5]
+    rows = rows[:4]
     unit = "°F" if weather.use_fahrenheit else "°C"
     title = fonts["title"].render(f"{weather.city} {weather.current_temp}{unit}", True, (20,20,20))
     subtitle = fonts["subtitle"].render(f"{weather.kind}", True, (20,20,20))
@@ -75,7 +75,7 @@ def makeCard(weather, fonts, width=400) :
 
     if today:
         high, low = today
-        todays_temp= fonts["subtitle"].render(f"High {high}{unit}, Low {low}{unit}", True, (20,20,20))
+        todays_temp= fonts["row"].render(f"High {high}{unit}, Low {low}{unit}", True, (20,20,20))
         surf.blit(todays_temp, (PAD, y))
         y += line_h
 
