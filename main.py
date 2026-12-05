@@ -184,6 +184,7 @@ def main():
         next_fetch = time.time() + RETRY_EVERY
     try:
         button_rect = button.get_rect(topright=(screen.get_width() - 20, 20))
+        asleep = False 
         while running:
             if time.time() >= next_fetch:
                 ok = asyncio.run(weather.refresh())
@@ -197,7 +198,25 @@ def main():
             running, pos = getEvents()
 
             if pos:
-                print("Tap: ", pos)
+                if asleep:
+                    asleep = False
+                    last_check = 0
+                    last_time_str = ""
+
+                elif button_rect.collidepoint(pos):
+                    asleep = True
+
+            if asleep:
+                screen.fill("black")
+                if fb:
+                    fb.seek(0)
+                    fb.write(screen.get_buffer().raw)
+
+                if window:
+                    window.blit(screen, (0,0))
+                    pygame.display.flip()
+                clock.tick(5)
+                continue
 
             if time.time() - last_check > CHECK_EVERY:
                 last_check = time.time()
