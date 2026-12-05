@@ -8,6 +8,7 @@ import time
 import sys
 from weatherCard import Weather, makeCard
 from backgroundSelector import BackgroundSelector, ASSETS
+from touchInput import TouchInput
 
 LIGHT, DARK = (200, 200, 200), (0, 0, 0)
 CHECK_EVERY = 60
@@ -185,7 +186,13 @@ def main():
     try:
         button_rect = button.get_rect(topright=(screen.get_width() - 20, 20))
         asleep = False 
+        if on_pi:
+            touch = TouchInput()
+        else:
+            touch = None
+
         while running:
+
             if time.time() >= next_fetch:
                 ok = asyncio.run(weather.refresh())
                 card = makeCard(weather,fonts)
@@ -196,6 +203,10 @@ def main():
                     next_fetch = time.time() + RETRY_EVERY
 
             running, pos = getEvents()
+            if touch:
+                    tapped = touch.read()
+                    if tapped:
+                            pos = tapped
 
             if pos:
                 if asleep:
