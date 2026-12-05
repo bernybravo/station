@@ -4,10 +4,10 @@ import signal
 import asyncio
 import datetime 
 from backgroundLoader import BackgroundLoader
-from backgroundSelector import BackgroundSelector
 import time 
 import sys
 from weatherCard import Weather, makeCard
+from backgroundSelector import BackgroundSelector, ASSETS
 
 LIGHT, DARK = (200, 200, 200), (0, 0, 0)
 CHECK_EVERY = 60
@@ -48,14 +48,18 @@ def handleStop(signum, frame):
     raise SystemExit
 
 def getEvents():
+    running = True
+    tap = None
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            return False
-        
-    return True
+            running = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if event.button == 1:
+                tap = event.pos
+    return running, tap
 
 
-def writeToScreen(text, screen, clock, time_surf,bgLoader, window=None, fb=None,card=None):
+def writeToScreen(text, screen, clock, time_surf,bgLoader, window=None, fb=None,card=None, button=None, button_rect=None):
     frame = bgLoader.frame()
     W,H = screen.get_size()
     frame = pygame.transform.scale(frame, (W, H))
@@ -71,6 +75,9 @@ def writeToScreen(text, screen, clock, time_surf,bgLoader, window=None, fb=None,
     if card is not None:
         screen.blit(card, (100, 50+text.get_height()+ 20))
 
+    if button is not None:
+        screen.blit(button, button_rect)
+
     if fb is not None:
         fb.seek(0)
         fb.write(screen.get_buffer().raw)
@@ -78,6 +85,7 @@ def writeToScreen(text, screen, clock, time_surf,bgLoader, window=None, fb=None,
     if window is not None: 
         window.blit(screen, (0,0))
         pygame.display.flip()
+
 
     clock.tick(15)
 
@@ -125,8 +133,9 @@ def buildUI(bg, weather, screen):
     greeting_color = pickTextColor(bgLoader, screen, greeting_box)
     
     text = font.render(greeting, True, greeting_color)
-    
-    return bgLoader, text, clock_color, card, font, fonts
+
+    button = pygame.image.load(ASSETS / "ui" / f"sleep_{gif_path.stem}.png").convert_alpha()
+    return bgLoader, text, clock_color, card, font, fonts, button 
 
 def currentScene(bg, weather):
     if weather.kind == None:
@@ -136,6 +145,9 @@ def currentScene(bg, weather):
         condition = bg.getWeather(weather.kind.value)
 
     return condition, bg.getPhase()
+
+def makeButton(font, label, size=(140, 60)):
+    pass 
 
 def main():
     W,H,BPP,on_pi = getScreen()
@@ -163,7 +175,7 @@ def main():
         screen = pygame.Surface ((W,H),depth=BPP)
 
     bg = BackgroundSelector("Detroit", "USA", "America/Detroit", 42.3314, -83.0458)
-    bgLoader, text, clock_color, card, font, fonts = buildUI(bg, weather, screen)
+    bgLoader, text, clock_color, card, font, fonts, button = buildUI(bg, weather, screen)
     last_scene = currentScene(bg, weather)
     last_check = time.time()
     if ok:
@@ -171,6 +183,7 @@ def main():
     else:
         next_fetch = time.time() + RETRY_EVERY
     try:
+        button_rect = button.get_rect(topright=(screen.get_width() - 20, 20))
         while running:
             if time.time() >= next_fetch:
                 ok = asyncio.run(weather.refresh())
@@ -181,7 +194,10 @@ def main():
                 else: 
                     next_fetch = time.time() + RETRY_EVERY
 
-            running = getEvents()
+            running, pos = getEvents()
+
+            if pos:
+                print("Tap: ", pos)
 
             if time.time() - last_check > CHECK_EVERY:
                 last_check = time.time()
@@ -190,11 +206,11 @@ def main():
                 if scene != last_scene:
                     last_scene = scene
                     bgLoader = None
-                    bgLoader, text, clock_color, card, font, fonts = buildUI(bg, weather, screen)
+                    bgLoader, text, clock_color, card, font, fonts, button = buildUI(bg, weather, screen)
                     last_time_str = ""
 
             time_surf, last_time_str = makeTimeSurface(font, time_surf=time_surf, last_time_str=last_time_str, color=clock_color)
-            writeToScreen(text, screen, clock, time_surf=time_surf,window=window, bgLoader=bgLoader,fb=fb, card=card)
+            writeToScreen(text, screen, clock, time_surf=time_surf,window=window, bgLoader=bgLoader,fb=fb, card=card,button=button,button_rect=button_rect)
     
     except KeyboardInterrupt:
         print("Stopped")
