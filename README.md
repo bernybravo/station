@@ -119,8 +119,6 @@ The prompt used to generate them is in [docs/prompt.md](docs/prompt.md); swap in
 
 This is a working personal project, not a finished product. It has run on the Pi as a systemd service since November 2026.
 
-Known issues:
-
 Planned:
 - Sleep mode with tap-to-wake (touch input through `evdev`)
 - A script under `tools/` that rebuilds `assets_small/` from the originals
