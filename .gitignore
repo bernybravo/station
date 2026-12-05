@@ -21,7 +21,8 @@ assets_small/backgrounds/*
 !assets_small/backgrounds/clear/
 assets_small/backgrounds/clear/*
 !assets_small/backgrounds/clear/day/
-
+!assets_small/backgrounds/offline/
+!assets_small/fonts/offline/
 assets_small/fonts/*
 !assets_small/fonts/clear/
 

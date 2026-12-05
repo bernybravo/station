@@ -104,10 +104,8 @@ def pickTextColor(bgLoader, screen, rect):
     return DARK if sum(brightness) / len(brightness) > 128 else LIGHT
 
 def buildUI(bg, weather, screen):
-
-    condition = bg.getWeather(weather.kind.value)
-    phase = bg.getPhase()
-    gif_path, font_path = bg.path(condition, phase)
+    condition, phase = currentScene(bg, weather)
+    gif_path, font_path = bg.path(condition,phase)
     bgLoader = BackgroundLoader(gif_path, screen)
     
     font = pygame.font.Font(font_path, 56)
@@ -131,15 +129,20 @@ def buildUI(bg, weather, screen):
     return bgLoader, text, clock_color, card, font, fonts
 
 def currentScene(bg, weather):
-    return bg.getWeather(weather.kind.value), bg.getPhase()
+    if weather.kind == None:
+        condition = "offline"
 
+    else: 
+        condition = bg.getWeather(weather.kind.value)
+
+    return condition, bg.getPhase()
 
 def main():
     W,H,BPP,on_pi = getScreen()
     pygame.init()
     
     weather = Weather("Detroit")
-    asyncio.run(weather.getData())
+    ok = asyncio.run(weather.refresh())
 
     last_time_str = ""
     time_surf = None 
@@ -147,6 +150,7 @@ def main():
     running = True 
     fb = None
     window = None
+
     if on_pi:
         signal.signal(signal.SIGTERM, handleStop)
         signal.signal(signal.SIGHUP, handleStop)
@@ -162,8 +166,10 @@ def main():
     bgLoader, text, clock_color, card, font, fonts = buildUI(bg, weather, screen)
     last_scene = currentScene(bg, weather)
     last_check = time.time()
-    
-    next_fetch = time.time() + FETCH_EVERY
+    if ok:
+        next_fetch = time.time() + FETCH_EVERY
+    else:
+        next_fetch = time.time() + RETRY_EVERY
     try:
         while running:
             if time.time() >= next_fetch:

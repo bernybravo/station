@@ -45,8 +45,22 @@ class Weather:
             print(f"Weather fetch failed: {e!r}")
             return False 
      
-def makeCard(weather, fonts, width=400) :
+def makeCard(weather, fonts, width=400):
     PAD = 16
+
+    if weather.kind is None:
+        title = fonts["title"].render("No connection", True, (20,20,20))
+        subtitle = fonts["row"].render("Retrying soon...", True, (60,60,60))
+        width = max(title.get_width(), subtitle.get_width()) + PAD * 2
+        height = PAD + title.get_height() + 5 + subtitle.get_height() + PAD
+
+        surface = pygame.Surface((width, height), pygame.SRCALPHA)
+        pygame.draw.rect(surface, (230,235,245,180), surface.get_rect(), border_radius=16)
+
+        surface.blit(title,(PAD, PAD ))
+        surface.blit(subtitle, (PAD, PAD + title.get_height() + 5))
+        return surface 
+
     now = datetime.datetime.now()
     rows = [(when, time) for when, time in weather.hourly_forecast if when > now]
     rows = rows[:4]
