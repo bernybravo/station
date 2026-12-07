@@ -27,17 +27,22 @@ A small always-on display for a Raspberry Pi Zero 2 W: a clock, the current weat
 
 ## How it works
 
-| File | Role |
-|---|---|
-| `main.py` | The main loop at 15 FPS: weather refresh timer, scene changes, sleep mode, clean shutdown. |
-| `display.py` | Detects where it runs (Pi framebuffer or desktop window) and puts each frame on screen. |
-| `controls.py` | Reads mouse clicks and window events, and turns `SIGTERM`/`SIGHUP` into a normal exit. |
-| `ui.py` | Builds what is drawn: clock text, text colors chosen from the background, fonts, the card, the sleep button and the scene to show. |
-| `weatherCard.py` | `Weather` fetches the weather with [`python-weather`](https://pypi.org/project/python-weather/) and refreshes it safely (timeouts, network errors); `make_card` draws the translucent card, or the "No connection" card when there is no data. |
-| `backgroundSelector.py` | `BackgroundSelector`: computes sunrise and sunset with [`astral`](https://pypi.org/project/astral/), maps weather codes to the 7 conditions, and picks a GIF and its matching font. |
-| `backgroundLoader.py` | `BackgroundLoader`: decodes a GIF with Pillow into pygame surfaces and returns the right frame for the current time. |
-| `touchInput.py` | `TouchInput`: finds the touchscreen and returns one `(x, y)` per tap, without blocking the main loop. |
-| `tools/` | Scripts that draw the "No connection" scenes and the sleep buttons (`make_offline.py`, `make_buttons.py`). |
+```
+main.py                     starts the program (python main.py, also what the Pi service runs)
+station/                    the program
+├── app.py                  the main loop at 15 FPS: weather timer, scene changes, sleep mode, shutdown
+├── display.py              detects Pi framebuffer vs desktop window and puts each frame on screen
+├── controls.py             mouse clicks and window events; SIGTERM/SIGHUP become a normal exit
+├── touch_input.py          TouchInput: reads the touchscreen with evdev, one (x, y) per tap
+├── ui.py                   builds what is drawn: clock, text colors, fonts, the card, the button, the scene
+├── card.py                 draws the translucent weather card (or the "No connection" card)
+├── weather.py              Weather: fetches the forecast with python-weather, safely (timeouts, errors)
+├── background_selector.py  sunrise/sunset with astral, weather code -> scene, picks a GIF and font
+└── background_loader.py    decodes a GIF with Pillow into pygame surfaces
+assets_small/               the backgrounds, fonts and button images the program uses
+tools/                      scripts that draw the offline scenes and buttons, and render the demo video
+docs/                       the asset prompt and the screenshot
+```
 
 **Framebuffer output.** If `/dev/fb0` exists and no desktop session is running, pygame uses the `dummy` video driver. Everything is drawn onto a `Surface` with the same size and bit depth as the framebuffer (read from `/sys/class/graphics/fb0/`), and each frame's raw bytes are written to `/dev/fb0`. On a desktop, the same surface is blitted to a window instead.
 
@@ -64,7 +69,7 @@ Python 3.12 or 3.13. (Python 3.14 broke pygame's font module when I tried it.)
 python -m venv venv            # or a conda environment
 source venv/bin/activate
 pip install -r requirements.txt
-python main.py
+python main.py                 # or: python -m station
 ```
 
 A 1024x600 window opens. Close it to quit.
@@ -102,7 +107,7 @@ journalctl -u station -f       # follow the log
 
 ### Configuration
 
-The city, coordinates and time zone are currently set in `main()` in `main.py` (Detroit, Fahrenheit).
+The city, coordinates and time zone are currently set in `main()` in `station/app.py` (Detroit, Fahrenheit).
 
 ## Assets
 
@@ -139,8 +144,7 @@ Known issues:
 Planned:
 - Switch the weather source to [Open-Meteo](https://open-meteo.com/) (free, no key, much faster in my tests) and fetch it in the background
 - Automated tests and a GitHub Actions check on every push
-- Finish the snake_case cleanup (file and variable names) and add docstrings
-- A lighter animated preview of the scenes for this README
+- - A lighter animated preview of the scenes for this README
 - A script under `tools/` that rebuilds `assets_small/` from the originals
 - A phrase of the day instead of the fixed greeting
 

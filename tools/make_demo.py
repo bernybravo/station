@@ -29,12 +29,13 @@ import pygame
 pygame.init()
 pygame.display.set_mode((1, 1))
 
-import ui
-import weatherCard
-from backgroundSelector import BackgroundSelector
-from display import write_to_screen
 from python_weather import Kind
-from weatherCard import Weather
+
+from station import card as card_module
+from station import ui
+from station.background_selector import BackgroundSelector
+from station.display import write_to_screen
+from station.weather import Weather
 
 W, H, FPS = 1024, 600, 15
 QUICK = "--quick" in sys.argv
@@ -62,7 +63,7 @@ class FakeDateTime(real_datetime.datetime):
 
 fake_module = types.SimpleNamespace(datetime=FakeDateTime)
 ui.datetime = fake_module
-weatherCard.datetime = fake_module
+card_module.datetime = fake_module
 pygame.time.get_ticks = lambda: TICKS[0]
 
 
@@ -192,7 +193,7 @@ for n, scene in enumerate(SCENES):
     for i in range(count):
         NOW[0] = start + (end - start) * i / max(count - 1, 1)
         if code is not None and i % 6 == 0:
-            card = ui.make_card(weather, fonts, ui.current_scene(selector, weather)[0])
+            card = card_module.make_card(weather, fonts, ui.current_scene(selector, weather)[0])
         time_surf, _ = ui.make_time_surface(font, None, "", clock_color)
         write_to_screen(text, screen, NoClock(), time_surf, bg_loader, card=card,
                         button=button, button_rect=button_rect)
