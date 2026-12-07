@@ -14,7 +14,7 @@ class Weather:
         self.kind = None
         self.daily = {}
 
-    async def getData(self):
+    async def get_data(self):
         hourly_forecast = []
         days = {}
 
@@ -38,14 +38,14 @@ class Weather:
 
     async def refresh(self, timeout=10):
         try:
-            await asyncio.wait_for(self.getData(), timeout)
+            await asyncio.wait_for(self.get_data(), timeout)
             return True
 
         except (TimeoutError, aiohttp.ClientError, python_weather.errors.Error, ValueError, KeyError) as e:
             print(f"Weather fetch failed: {e!r}")
             return False 
      
-def makeCard(weather, fonts, width=400):
+def make_card(weather, fonts, width=400):
     PAD = 16
 
     if weather.kind is None:

@@ -25,7 +25,7 @@ class BackgroundSelector:
             "wintry": {182, 185, 281, 284, 311, 314, 317, 320, 350, 362, 365, 374, 377}}
 
         
-    def getSunTimes(self):
+    def get_sun_times(self):
         date = datetime.datetime.now(self.loc.tzinfo).date()
         
         if date != self.todays_date:
@@ -35,9 +35,9 @@ class BackgroundSelector:
 
         return self.sun_times
 
-    def getPhase(self, now=None):
+    def get_phase(self, now=None):
 
-        sun_times = self.getSunTimes()
+        sun_times = self.get_sun_times()
         if now is None:
             now = datetime.datetime.now(self.loc.tzinfo)
 
@@ -52,7 +52,7 @@ class BackgroundSelector:
         else:
             return "night"
 
-    def getWeather(self, value):
+    def get_weather(self, value):
 
         for key, val in self.kinds.items():
             if value in val:

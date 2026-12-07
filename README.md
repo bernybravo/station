@@ -29,8 +29,11 @@ A small always-on display for a Raspberry Pi Zero 2 W: a clock, the current weat
 
 | File | Role |
 |---|---|
-| `main.py` | Detects where it runs (Pi framebuffer or desktop window), builds the UI, runs the main loop at 15 FPS, handles clean shutdown. |
-| `weatherCard.py` | `Weather` fetches the weather with [`python-weather`](https://pypi.org/project/python-weather/) and refreshes it safely (timeouts, network errors); `makeCard` draws the translucent card, or the "No connection" card when there is no data. |
+| `main.py` | The main loop at 15 FPS: weather refresh timer, scene changes, sleep mode, clean shutdown. |
+| `display.py` | Detects where it runs (Pi framebuffer or desktop window) and puts each frame on screen. |
+| `controls.py` | Reads mouse clicks and window events, and turns `SIGTERM`/`SIGHUP` into a normal exit. |
+| `ui.py` | Builds what is drawn: clock text, text colors chosen from the background, fonts, the card, the sleep button and the scene to show. |
+| `weatherCard.py` | `Weather` fetches the weather with [`python-weather`](https://pypi.org/project/python-weather/) and refreshes it safely (timeouts, network errors); `make_card` draws the translucent card, or the "No connection" card when there is no data. |
 | `backgroundSelector.py` | `BackgroundSelector`: computes sunrise and sunset with [`astral`](https://pypi.org/project/astral/), maps weather codes to the 7 conditions, and picks a GIF and its matching font. |
 | `backgroundLoader.py` | `BackgroundLoader`: decodes a GIF with Pillow into pygame surfaces and returns the right frame for the current time. |
 | `touchInput.py` | `TouchInput`: finds the touchscreen and returns one `(x, y)` per tap, without blocking the main loop. |
