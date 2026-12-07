@@ -61,7 +61,8 @@ def main():
 
             if time.time() >= next_fetch:
                 ok = asyncio.run(weather.refresh())
-                card = make_card(weather,fonts)
+                condition, _ = current_scene(bg, weather)
+                card = make_card(weather,fonts, condition)
                 if ok:
                     next_fetch = time.time() + FETCH_EVERY
                     last_check = 0 

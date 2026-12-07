@@ -45,7 +45,7 @@ class Weather:
             print(f"Weather fetch failed: {e!r}")
             return False 
      
-def make_card(weather, fonts, width=400):
+def make_card(weather, fonts, condition, width=400):
     PAD = 16
 
     if weather.kind is None:
@@ -66,7 +66,7 @@ def make_card(weather, fonts, width=400):
     rows = rows[:4]
     unit = "°F" if weather.use_fahrenheit else "°C"
     title = fonts["title"].render(f"{weather.city} {weather.current_temp}{unit}", True, (20,20,20))
-    subtitle = fonts["subtitle"].render(f"{weather.kind}", True, (20,20,20))
+    subtitle = fonts["subtitle"].render(condition.capitalize(), True, (20,20,20))
     today = weather.daily.get(now.date())
 
     # 1. Work out how tall the card must be 

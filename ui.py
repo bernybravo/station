@@ -44,7 +44,7 @@ def build_ui(bg, weather, screen):
     font_card = pygame.font.Font(font_path, 40)
     font_small = pygame.font.Font(font_path, 30)
     fonts = {"title": font_card, "subtitle": font_subtitle, "row":font_small}
-    card = make_card(weather, fonts)
+    card = make_card(weather, fonts, condition)
 
     clock_box = pygame.Rect((0,0), font.size("00:00:00 AM"))
     clock_box.midbottom = (screen.get_rect().centerx, screen.get_rect().bottom - 30)
