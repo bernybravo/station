@@ -14,7 +14,7 @@ A small always-on display for a Raspberry Pi Zero 2 W: a clock, the current weat
 - **Readable text on any background**: the greeting and clock switch between light and dark text depending on how bright the background is behind them (averaged over several animation frames).
 - **Scene changes on its own**: every minute it checks whether the weather condition or the time of day changed, and rebuilds the background, fonts and card if so.
 - **Runs headless on the Pi**: no desktop and no X server. It renders with pygame into an off-screen surface and writes the raw pixels to `/dev/fb0`. On a PC the same code opens a normal window for development.
-- **Fresh weather**: refetched every hour; if a fetch fails, the last data stays on screen and it retries after 5 minutes.
+- **Fresh weather**: refetched every hour; if a fetch fails, the last data stays on screen and it retries after a minute.
 - **Works offline**: if the network is down at startup (for example after a power cut, while the router is still booting), it shows a "No connection" scene with a matching card and switches to the real weather by itself once it can connect.
 - **Touch and sleep**: an on-screen sleep button, drawn in the same style as the current background (a shopfront for `classic`, a neon sign for `neon`), turns the screen black; a tap anywhere wakes it. Touch is read straight from the Linux input device with `evdev`, so it also works without a desktop.
 
@@ -113,7 +113,7 @@ The city, coordinates and time zone are currently set in `main()` in `station/ap
 
 The backgrounds and fonts are AI-generated, in a lofi pixel-art style set in downtown Detroit: 14 sets (7 conditions × 2 styles), each with 4 animated GIFs and a font.
 
-The full set is about 600 MB (215 MB shrunk), so **this repository only includes a sample**: the `clear/day` backgrounds, the `clear` fonts, and the "No connection" scenes. The program falls back to `clear/day` whenever a scene is missing, so it runs as is.
+The full set is about 600 MB (215 MB shrunk), so **this repository only includes a sample**: the `clear/day` backgrounds, the `clear` fonts, the "No connection" scenes and the sleep buttons. The program falls back to `clear/day` whenever a scene is missing, so it runs as is.
 
 Layout the program expects:
 
@@ -144,7 +144,7 @@ Known issues:
 Planned:
 - Switch the weather source to [Open-Meteo](https://open-meteo.com/) (free, no key, much faster in my tests) and fetch it in the background
 - Automated tests and a GitHub Actions check on every push
-- - A lighter animated preview of the scenes for this README
+- A lighter animated preview of the scenes for this README
 - A script under `tools/` that rebuilds `assets_small/` from the originals
 - A phrase of the day instead of the fixed greeting
 
