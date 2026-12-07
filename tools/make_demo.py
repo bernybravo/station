@@ -7,6 +7,8 @@ Run from the project folder:   python tools/make_demo.py          (needs ffmpeg)
 Options:                       --quick     1 second per scene, to test the script
                                --captions  small label in the corner (scene and time of day)
                                --gif       also write a smaller GIF
+                               --screenshot FILE [--scene N]   save one still frame (PNG) of scene N
+                                           (0-11, default 2) instead of a video
 Output: demo/station-demo.mp4   (the demo/ folder is not committed)
 """
 import datetime as real_datetime
@@ -36,6 +38,14 @@ from weatherCard import Weather
 
 W, H, FPS = 1024, 600, 15
 QUICK = "--quick" in sys.argv
+
+
+def option(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+
+
+SHOT = option("--screenshot")
+SHOT_SCENE = int(option("--scene") or 2)
 CAPTIONS = "--captions" in sys.argv
 OUT = ROOT / "demo"
 
@@ -143,7 +153,7 @@ def add_caption(frame, scene):
 # --- encoding ------------------------------------------------------------------------------
 OUT.mkdir(exist_ok=True)
 video = OUT / ("station-demo-quick.mp4" if QUICK else "station-demo.mp4")
-ffmpeg = subprocess.Popen(
+ffmpeg = None if SHOT else subprocess.Popen(
     ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
      "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
      "-preset", "medium", "-movflags", "+faststart", str(video)], stdin=subprocess.PIPE)
@@ -172,6 +182,8 @@ def tap_ring(frame, center, i, count=9):
 
 last = None
 for n, scene in enumerate(SCENES):
+    if SHOT and n != SHOT_SCENE:
+        continue
     code, phase, style, start, end, seconds, high, low = scene
     seconds = 1.0 if QUICK else seconds
     weather, (bg_loader, text, clock_color, card, font, fonts, button) = build_scene(scene)
@@ -187,6 +199,13 @@ for n, scene in enumerate(SCENES):
         frame = rgb24()
         if CAPTIONS:
             add_caption(frame, scene)
+        if SHOT:
+            if i == count // 2:
+                pygame.image.save(frame, SHOT)
+                print(f"saved {SHOT} (scene {n}: {phase}, {style})")
+                sys.exit(0)
+            TICKS[0] += 1000 // FPS
+            continue
         if i == 0 and last is not None:
             fade(last, frame, 8)
         else:
@@ -194,6 +213,9 @@ for n, scene in enumerate(SCENES):
     last = frame
     bg_loader = None
     print(f"scene {n + 1}/{len(SCENES)} done ({frames_written[0]} frames)", flush=True)
+
+if SHOT:
+    sys.exit(f"no scene {SHOT_SCENE}")
 
 # --- a tap on the moon button: sleep, then a tap to wake ------------------------------------
 for i in range(9):

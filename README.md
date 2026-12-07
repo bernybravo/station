@@ -2,9 +2,9 @@
 
 A small always-on display for a Raspberry Pi Zero 2 W: a clock, the current weather, and an animated pixel-art background that follows the real weather and the position of the sun.
 
-![Station running in the desktop preview](docs/screenshot.png)
+![Station showing a snowy day: weather card, clock and the sleep button](docs/screenshot.png)
 
-*Desktop preview (1024x600). On the Pi the same image is drawn straight into the framebuffer.*
+*Rendered with the project's own drawing code (1024x600, sample weather data). On the Pi the same image is drawn straight into the framebuffer.*
 
 ## What it does
 
