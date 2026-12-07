@@ -13,7 +13,7 @@ from weatherCard import Weather, make_card
 
 CHECK_EVERY = 60
 FETCH_EVERY = 3600
-RETRY_EVERY = 300
+RETRY_EVERY = 60
 
 
 def main():

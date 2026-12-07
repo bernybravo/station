@@ -36,7 +36,7 @@ class Weather:
             self.kind = weather.kind
             self.daily = days
 
-    async def refresh(self, timeout=10):
+    async def refresh(self, timeout=20):
         try:
             await asyncio.wait_for(self.get_data(), timeout)
             return True
