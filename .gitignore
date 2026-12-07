@@ -26,3 +26,6 @@ assets_small/fonts/*
 !assets_small/fonts/clear/
 !assets_small/fonts/offline/
 
+
+# Rendered demo videos (tools/make_demo.py)
+demo/
