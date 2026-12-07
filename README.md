@@ -138,6 +138,9 @@ Known issues:
 
 Planned:
 - Switch the weather source to [Open-Meteo](https://open-meteo.com/) (free, no key, much faster in my tests) and fetch it in the background
+- Automated tests and a GitHub Actions check on every push
+- Finish the snake_case cleanup (file and variable names) and add docstrings
+- A lighter animated preview of the scenes for this README
 - A script under `tools/` that rebuilds `assets_small/` from the originals
 - A phrase of the day instead of the fixed greeting
 
