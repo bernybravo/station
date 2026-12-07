@@ -10,3 +10,7 @@ pygame-ce==2.5.8
 pillow==13.0.0
 astral==3.2
 python-weather==2.2.7
+
+# Touchscreen input (Linux only; only used on the Pi). Installing it may need
+# `sudo apt install build-essential python3-dev`.
+evdev>=1.9; sys_platform == "linux"

@@ -147,9 +147,6 @@ def currentScene(bg, weather):
 
     return condition, bg.getPhase()
 
-def makeButton(font, label, size=(140, 60)):
-    pass 
-
 def main():
     W,H,BPP,on_pi = getScreen()
     pygame.init()
