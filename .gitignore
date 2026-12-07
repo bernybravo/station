@@ -15,7 +15,8 @@ venv/
 # Original generated art (about 600 MB, far too big for GitHub)
 assets/
 
-# Only a small sample of assets_small/ is published. (clear/day backgrounds and clear fonts). The program falls back to these. See README.md
+# Only a small sample of assets_small/ is published (clear/day backgrounds, clear fonts, the offline
+# scenes and the ui buttons). The program falls back to these. See README.md
 
 assets_small/backgrounds/*
 !assets_small/backgrounds/clear/

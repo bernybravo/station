@@ -70,6 +70,6 @@ The classic set used the same groups, phases and font styles, with these differe
 ## Notes for reuse
 
 - **Reference image:** the neon look depends on a style reference attached to the prompt. Provide your own; none is included here.
-- **Weather groups** match the conditions in `backgroundSelector.py`. The weather codes for each group are listed there.
+- **Weather groups** match the conditions in `station/background_selector.py`. The weather codes for each group are listed there.
 - **Size:** the full set is large (about 600 MB). The program uses a shrunk copy (512×300, every second frame); see the README.
 - **Check the output:** the generated files were checked for size, frame count and the RGB565 palette, but it's worth checking yours too, especially that the loops are seamless.
