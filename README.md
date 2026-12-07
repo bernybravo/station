@@ -132,7 +132,12 @@ The `offline` scenes and the sleep buttons are drawn by code instead (`python to
 
 This is a working personal project, not a finished product. It has run on the Pi as a systemd service since November 2026.
 
+Known issues:
+- The weather comes from the free `wttr.in` service (through `python-weather`), which is sometimes unavailable for hours. The display keeps showing the last data it has; if it starts while the service is down, it shows the "No connection" scene and keeps retrying.
+- The weather fetch blocks the main loop, so while that service is slow the clock and the sleep button can freeze for up to 20 seconds.
+
 Planned:
+- Switch the weather source to [Open-Meteo](https://open-meteo.com/) (free, no key, much faster in my tests) and fetch it in the background
 - A script under `tools/` that rebuilds `assets_small/` from the originals
 - A phrase of the day instead of the fixed greeting
 
