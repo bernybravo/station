@@ -1,6 +1,7 @@
 # Private notes: they contain hostnames and network details. Never publish.
 NOTES.md
 CLAUDE.md
+TODO.md
 
 # Python
 __pycache__/

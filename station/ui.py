@@ -80,12 +80,19 @@ def build_ui(bg, weather, screen):
     clock_box.midbottom = (screen.get_rect().centerx, screen.get_rect().bottom - 30)
     clock_color = pick_text_color(bg_loader, screen, clock_box)
 
-    greeting = "It's not hard, it's new"
-    greeting_box = pygame.Rect((0, 0), font.size(greeting))
+    greeting = "slow is smooth, smooth is fast"
+    # Shrink the greeting's own font until it ends before the sleep button (the clock keeps 56 px).
+    max_width = screen.get_width() - 100 - 150
+    size = 56
+    greeting_font = font
+    while greeting_font.size(greeting)[0] > max_width:
+        size -= 2
+        greeting_font = pygame.font.Font(font_path, size)
+    greeting_box = pygame.Rect((0, 0), greeting_font.size(greeting))
     greeting_box.topleft = (screen.get_rect().left + 100, screen.get_rect().top + 50)
     greeting_color = pick_text_color(bg_loader, screen, greeting_box)
 
-    text = font.render(greeting, True, greeting_color)
+    text = greeting_font.render(greeting, True, greeting_color)
 
     button = pygame.image.load(ASSETS / "ui" / f"sleep_{gif_path.stem}.png").convert_alpha()
     return bg_loader, text, clock_color, card, font, fonts, button
